@@ -1,0 +1,6 @@
+ - [[Home]]
+ - How to use:
+     - [[Creating a model]]
+     - [[Making an animated mob]]
+ - How it works:
+     - [[MCMD Filespecification]]
