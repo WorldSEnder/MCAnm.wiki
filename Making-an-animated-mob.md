@@ -61,12 +61,13 @@ Again, first the full code:
 	package net.testmod;
 
 	import net.minecraft.util.ResourceLocation;
-	import com.github.worldsender.mcanm.client.renderer.entity.RenderAnimatedModel;
+	import net.minecraft.util.ResourceLocation;
+	import net.minecraftforge.fml.client.registry.RenderingRegistry;
+	import net.minecraftforge.fml.common.Mod;
+	import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+	import net.minecraftforge.fml.common.registry.EntityRegistry;
 
-	import cpw.mods.fml.client.registry.RenderingRegistry;
-	import cpw.mods.fml.common.Mod;
-	import cpw.mods.fml.common.event.FMLInitializationEvent;
-	import cpw.mods.fml.common.registry.EntityRegistry;
+	import com.github.worldsender.mcanm.client.renderer.entity.RenderAnimatedModel;
 
 	@Mod(modid = "testmod")
 	public class Core {
