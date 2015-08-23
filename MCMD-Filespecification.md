@@ -51,6 +51,8 @@ fieldtype | fieldlength | description
 
 ### &#60;Material>
 
+### &#60;Point>
+
 fieldtype | fieldlength | description
 ----------|-------------|-------------
 &#60;Vector3> | 12 bytes | coordinates of the point in model space
