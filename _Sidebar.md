@@ -4,3 +4,4 @@
      - [[Making an animated mob]]
  - How it works:
      - [[MCMD Filespecification]]
+     - [[File Types]]
