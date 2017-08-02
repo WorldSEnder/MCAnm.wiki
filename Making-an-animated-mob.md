@@ -10,15 +10,17 @@ On this page I'll showcase how to integrate this mod into your project. First up
 
 	import net.minecraft.entity.EntityCreature;
 	import net.minecraft.world.World;
+	import net.minecraft.util.ResourceLocation;
 
 	import com.github.worldsender.mcanm.client.model.mcanmmodel.animation.IAnimation;
 	import com.github.worldsender.mcanm.client.model.mcanmmodel.animation.stored.AnimationRegistry;
 	import com.github.worldsender.mcanm.client.model.mcanmmodel.data.RenderPassInformation;
 	import com.github.worldsender.mcanm.client.renderer.IAnimatedObject;
+	import com.github.worldsender.mcanm.common.CommonLoader;
 
 	public class TestEntity extends EntityCreature implements IAnimatedObject {
-		private static final IAnimation testAnimation = AnimationRegistry
-				.loadAnimation("testmod:mobs/test/animation.mcanm");
+		private static final IAnimation testAnimation = CommonLoader
+				.loadAnimation(new ResourceLocation("testmod:mobs/test/animation.mcanm"));
 		private int frame = 0;
 
 		public TestEntity(World world) {
@@ -37,8 +39,8 @@ On this page I'll showcase how to integrate this mod into your project. First up
 
 I'll try to explain every line of code contributing to the animation:
 
-`private static final IAnimation testAnimation = AnimationRegistry.loadAnimation("testmod:mobs/test/animation.mcanm");`<br>
-This line loads an animation from the asset-file "assets/testmod/mobs/test/animation.mcanm" make sure you type that path correctly.
+`private static final IAnimation testAnimation = CommonLoader.loadAnimation("testmod:mobs/test/animation.mcanm");`<br>
+This line loads an animation from the asset-file "assets/testmod/mobs/test/animation.mcanm" make sure you type that path correctly. On the client, this file will be loaded from the active resource packs, on the server this will load the file from the jar of your mod.
 
 `private int frame = 0;`<br>
 This initializes a frame counter to zero (we only need it on CLIENT side but for simplicity we out it into the entity).
@@ -67,7 +69,11 @@ Again, first the full code:
 	import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 	import net.minecraftforge.fml.common.registry.EntityRegistry;
 
+	import com.github.worldsender.mcanm.client.mcanmmodel.IModel;
 	import com.github.worldsender.mcanm.client.renderer.entity.RenderAnimatedModel;
+	import com.github.worldsender.mcanm.client.ClientLoader;
+	import com.github.worldsender.mcanm.common.CommonLoader;
+	import com.github.worldsender.mcanm.common.skeleton.ISkeleton;
 
 	@Mod(modid = "testmod")
 	public class Core {
@@ -75,15 +81,18 @@ Again, first the full code:
 		void init(FMLInitializationEvent init) {
 			EntityRegistry.registerGlobalEntityID(TestEntity.class, "testmob", 200,
 					0x12548d, 0xDEAD11);
-			RenderingRegistry.registerEntityRenderingHandler(//
+			ISkeleton testMobSkeleton = CommonLoader.loadSkeleton(
+					new ResourceLocation("testmod:mob/test/model.mcskl"));
+			IModel testMobModel = ClientLoader.loadModel(
+					new ResourceLocation("testmod:mob/test/model.mcmd"),
+					testMobSkeleton);
+			RenderingRegistry.registerEntityRenderingHandler(
 					TestEntity.class, // Our entity class
-					RenderAnimatedModel.fromResLocation(//
-							new ResourceLocation("testmod:mob/test/model.mcmd"),//
-							2.0F)); // Shadow size
+					RenderAnimatedModel.fromModel(testMobModel, 2.0F));
 		}
 	}
 
-The only really important "line" is `RenderingRegistry.registerEntityRenderingHandler(...)`. I'll walk you through. First we have to hand our Entity-class as an argument. Then we use the utility `RenderAnimatedModel.fromResLocation(...)` to create a new Renderer. The first argument is the ResourceLocation of the model. In this case "assets/testmod/mob/test/model.mcmd". The second argument is the shadow size of the model that should roughly correspond to the actual size of your mob.
+First, we use `CommonLoader.loadSkeleton(...)` to load the skeleton of the model from the from Blender exported .skl file. We then load the exported .mcmd model file with `ClientLoader.loadModel(...)`, handing it the skeleton we just loaded. Finally, the model is used to call `RenderAnimatedModel.fromModel(...)`, also providing the shadow size, that should roughly correspond to the actual size of your mob, as an argument. We get back and `IRenderFactory<T>` which we then use to register with forge by calling `RenderingRegistry.registerEntityRenderingHandler(...)` for our entity class.
 
 ### Final words
 
